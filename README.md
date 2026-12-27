@@ -2,7 +2,7 @@
 
 Render 3D del divano da realizzare. Si apre dal telefono, si ruota con il dito e si ingrandisce con due dita.
 
-**Apri il render:** https://saidazaou.github.io/divano-marocchino/
+**Apri il render:** https://raw.githack.com/saidazaou/divano-marocchino/main/index.html
 
 ![Anteprima del divano](anteprima.png)
 
@@ -24,5 +24,9 @@ Ogni lato ha la spugna in un pezzo unico, rivestita in più parti.
 
 ## Cuscini
 
-- 5 cuscini normali da 80 × 55 cm
-- 2 cuscini tondi, diametro 20 cm, lunghi 75 cm, alle due estremità
+**Apri il render dei cuscini:** https://raw.githack.com/saidazaou/divano-marocchino/main/cuscini.html
+
+![Anteprima dei cuscini](anteprima-cuscini.png)
+
+- 5 cuscini normali da 80 × 55 cm, spessore 18 cm: un lato verde spennellato oro, l'altro lato tessuto fiore beige, bordo verde spennellato oro
+- 2 cuscini tondi, diametro 20 cm, lunghi 75 cm, tutti in verde spennellato oro, alle due estremità
