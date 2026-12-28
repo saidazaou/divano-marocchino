@@ -28,5 +28,5 @@ Ogni lato ha la spugna in un pezzo unico, rivestita in più parti.
 
 ![Anteprima dei cuscini](anteprima-cuscini.png)
 
-- 5 cuscini normali da 80 × 55 cm, spessore 18 cm: un lato verde spennellato oro, l'altro lato tessuto fiore beige, bordo verde spennellato oro
+- 5 cuscini normali da 80 × 55 cm, spessi 19 cm al centro e 2 cm sopra e sotto: un lato verde spennellato oro, l'altro lato tessuto fiore beige, bordo verde spennellato oro
 - 2 cuscini tondi, diametro 20 cm, lunghi 75 cm, tutti in verde spennellato oro, alle due estremità
