@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cuscini divano 3D</title>
-<meta name="claude:search" content="Render 3D interattivo dei cuscini di un divano marocchino: cuscino da schienale 80 per 55 cm, spesso 19 cm al centro e 2 ai bordi, con un lato in velluto verde spennellato oro e l'altro in tessuto a fiori beige, e cuscino tondo da 75 cm in verde spennellato oro. Si ruotano col dito, si gira il cuscino e si mostrano o nascondono le misure. Simile a una scheda prodotto di tappezzeria.">
+<meta name="claude:search" content="Render 3D interattivo dei cuscini di un divano marocchino: cuscino da schienale 80 per 55 cm, spesso 19 cm al centro e 2 su tutti i bordi, con un lato in velluto verde spennellato oro e l'altro in tessuto a fiori beige, e cuscino tondo da 75 cm in verde spennellato oro. Si ruotano col dito, si gira il cuscino e si mostrano o nascondono le misure. Simile a una scheda prodotto di tappezzeria.">
 <style>
 /* VOICE: sobrio, da scheda di tappezzeria
    IDEA: i cuscini appoggiati sul banco del tappezziere, con le misure segnate
@@ -76,7 +76,7 @@ td:first-child{color:var(--mut);width:40%;padding-right:12px}
 <h2>Cuscino normale · 5 pezzi</h2>
 <table>
 <tr><td>Misure</td><td>80 × 55 cm</td></tr>
-<tr><td>Spessore</td><td>19 cm al centro, 2 cm sopra e sotto</td></tr>
+<tr><td>Spessore</td><td>19 cm al centro, 2 cm su tutti i bordi (sopra, sotto e ai lati)</td></tr>
 <tr><td>Lato davanti</td><td>Verde spennellato oro</td></tr>
 <tr><td>Lato dietro</td><td>Tessuto fiore beige</td></tr>
 <tr><td>Bordo intorno</td><td>Verde spennellato oro</td></tr>
@@ -131,26 +131,24 @@ function soft(L,D,H,r){
  g.rotateX(-Math.PI/2);g.translate(0,r,0);g.deleteAttribute('uv');g.deleteAttribute('normal');
  g=T.BufferGeometryUtils.mergeVertices(g,1e-5);g.computeVertexNormals();return g;
 }
-// cuscino normale in piedi: 80 largo (x), 55 alto (y); spessore 19 cm al centro e 2 cm sopra e sotto; davanti (+z) verde, dietro (-z) fiore
+// cuscino normale in piedi: 80 largo (x), 55 alto (y); 19 cm di spessore al centro, 2 cm su tutti e quattro i bordi; davanti (+z) verde, dietro (-z) fiore
 function cushion(){
- const W=0.80,Hh=0.55,tc=0.095,te=0.01,b=0.004,bt=0.02,N=48,r=te-b,tm=tc-b;
- const half=y=>r+(tm-r)*Math.pow(Math.sin(Math.PI*(y-te)/(Hh-2*te)),0.75);
- const s=new T.Shape();s.moveTo(r,te);
- for(let i=1;i<=N;i++){const y=te+(Hh-2*te)*i/N;s.lineTo(half(y),y)}
- for(let k=1;k<=6;k++){const a=k/6*Math.PI;s.lineTo(r*Math.cos(a),Hh-te+r*Math.sin(a))}
- for(let i=N-1;i>=0;i--){const y=te+(Hh-2*te)*i/N;s.lineTo(-half(y),y)}
- for(let k=1;k<6;k++){const a=Math.PI+k/6*Math.PI;s.lineTo(r*Math.cos(a),te+r*Math.sin(a))}
- s.closePath();
- let g=new T.ExtrudeGeometry(s,{depth:W-2*bt,bevelEnabled:true,bevelThickness:bt,bevelSize:b,bevelSegments:5,curveSegments:4,steps:1});
- g.rotateY(Math.PI/2);g.translate(-(W-2*bt)/2,0,0);
- g.deleteAttribute('uv');g.deleteAttribute('normal');g=T.BufferGeometryUtils.mergeVertices(g,1e-5);g.computeVertexNormals();
- const p=g.attributes.position,n=g.attributes.normal,uv=new Float32Array(p.count*2);
- for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i)-Hh/2,z=p.getZ(i),nx=Math.abs(n.getX(i)),nz=Math.abs(n.getZ(i));
-  let u,v;if(nx>0.7){u=z;v=y}else{u=n.getZ(i)>=0?x:-x;v=y}uv[i*2]=u;uv[i*2+1]=v}
- g.setAttribute('uv',new T.BufferAttribute(uv,2));
- const idx=g.index.array,buckets=[[],[]];
- for(let t=0;t<idx.length;t+=3){let nz=0,nx=0;for(let k=0;k<3;k++){nz+=n.getZ(idx[t+k]);nx+=Math.abs(n.getX(idx[t+k]))}nz/=3;nx/=3;(nz<-0.2&&nx<0.7?buckets[1]:buckets[0]).push(idx[t],idx[t+1],idx[t+2])}
- g.setIndex([...buckets[0],...buckets[1]]);g.clearGroups();g.addGroup(0,buckets[0].length,0);g.addGroup(buckets[0].length,buckets[1].length,1);
+ const W=0.80,Hh=0.55,tc=0.095,te=0.01,NX=56,NY=40,pos=[],uv=[],ix=(i,j)=>j*(NX+1)+i;
+ const f=u=>Math.pow(Math.max(0,Math.sin(Math.PI*u)),0.8);
+ const th=(i,j)=>te+(tc-te)*f(i/NX)*f(j/NY);
+ for(const side of [1,-1])for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const x=-W/2+W*i/NX,y=Hh*j/NY;pos.push(x,y,side*th(i,j));uv.push(side>0?x:-x,y-Hh/2)}
+ const off=(NX+1)*(NY+1),loop=[];
+ for(let i=0;i<NX;i++)loop.push([i,0]);for(let j=0;j<NY;j++)loop.push([NX,j]);for(let i=NX;i>0;i--)loop.push([i,NY]);for(let j=NY;j>0;j--)loop.push([0,j]);
+ const mid=pos.length/3;
+ for(const [i,j] of loop){let dx=i===0?-1:i===NX?1:0,dy=j===0?-1:j===NY?1:0;const l=Math.hypot(dx,dy);dx/=l;dy/=l;
+  const x=-W/2+W*i/NX+dx*te*0.85,y=Hh*j/NY+dy*te*0.85;pos.push(x,y,0);uv.push(x,y)}
+ const front=[],back=[];
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=ix(i,j),b2=ix(i+1,j),c=ix(i+1,j+1),d=ix(i,j+1);front.push(a,b2,c,a,c,d);back.push(off+a,off+c,off+b2,off+a,off+d,off+c)}
+ const L=loop.length;
+ for(let k=0;k<L;k++){const k2=(k+1)%L,[i1,j1]=loop[k],[i2,j2]=loop[k2],f1=ix(i1,j1),f2=ix(i2,j2),m1=mid+k,m2=mid+k2;
+  front.push(f1,m1,m2,f1,m2,f2);front.push(m1,off+f1,off+f2,m1,off+f2,m2)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ g.setIndex([...front,...back]);g.addGroup(0,front.length,0);g.addGroup(front.length,back.length,1);g.computeVertexNormals();
  const m=new T.Mesh(g,[matG,matF]);m.castShadow=m.receiveShadow=true;return m;
 }
 function bolster(len,rad){
@@ -186,12 +184,13 @@ const dimsList=[];
 const addDim=(parent,...a)=>dimsList.push(dim(parent,...a));
 addDim(cA,[-0.4,0.6,0.12],[0.4,0.6,0.12],'80 cm',[0,0.05,0]);
 addDim(cA,[-0.45,0,0.12],[-0.45,0.55,0.12],'55 cm',[-0.07,0,0]);
-addDim(cA,[0.44,0.275,-0.095],[0.44,0.275,0.095],'19 cm',[0.11,0,0]);
-addDim(cA,[0.44,0.556,-0.01],[0.44,0.556,0.01],'2 cm',[0.09,0.05,0]);
+addDim(cA,[0,0.275,-0.095],[0,0.275,0.095],'19 cm',[0.12,0.04,0]);
+addDim(cA,[0,0.556,-0.01],[0,0.556,0.01],'2 cm',[0.1,0.05,0]);
+addDim(cA,[0.406,0.2,-0.01],[0.406,0.2,0.01],'2 cm',[0.1,0,0]);
 addDim(bo,[0.135,-0.375,0],[0.135,0.375,0],'75 cm',[0.06,0,0]);
 addDim(bo,[0,-0.42,-0.1],[0,-0.42,0.1],'Ø 20 cm',[0.09,0,0]);
 
-const V={all:[[0.1,0.95,2.0],[0,0.26,0.1]],green:[[-0.7,0.6,1.55],[-0.48,0.28,0]],fl:[[0.7,0.6,1.55],[0.48,0.28,0]],side:[[-2.75,0.3,0.42],[-0.48,0.28,0]],round:[[0.15,0.42,1.25],[0,0.1,0.48]]};
+const V={all:[[0.1,0.95,2.0],[0,0.26,0.1]],green:[[-1.35,0.75,1.25],[-0.48,0.28,0]],fl:[[1.35,0.75,1.25],[0.48,0.28,0]],side:[[-2.75,0.3,0.42],[-0.48,0.28,0]],round:[[0.15,0.42,1.25],[0,0.1,0.48]]};
 let anim=null;
 function go(k,instant){
  const [p,t]=V[k];const p0=cam.position.clone(),t0=ctl.target.clone(),Q=new T.Vector3(...t);
